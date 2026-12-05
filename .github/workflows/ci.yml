@@ -1,0 +1,79 @@
+# =============================================================================
+# CI — the quality gates from src/docs/testing.md, enforced on every PR.
+#
+#   backend  : ruff → mypy → pytest (90% branch coverage floor)
+#   frontend : tsc typecheck + vite build
+#   compose  : docker compose config validity
+#
+# Local mirror: pre-commit runs the same ruff + mypy checks in seconds.
+# =============================================================================
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    name: lint · types · tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: python -m ruff check src
+
+      - name: Type check (mypy)
+        run: python -m mypy
+
+      - name: Tests + coverage floor (90% branch)
+        run: >
+          python -m pytest src/tests -q
+          --cov=api --cov=core --cov=services --cov=repositories
+          --cov=database --cov=domain
+          --cov-branch --cov-report=term-missing
+          --cov-fail-under=90
+
+  frontend:
+    name: typecheck · build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      # `tsc -b` fails the job on any TS error; vite build proves the bundle.
+      - name: Typecheck + build
+        run: npm run build
+
+  compose:
+    name: compose config validity
+    runs-on: ubuntu-latest
+    env:
+      # `:?` syntax in docker-compose.yml requires these to exist for config
+      # validation; dummy values are fine — this job never starts services.
+      OPENAI_API_KEY: dummy-for-config-validation
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate compose file
+        run: docker compose config --quiet
