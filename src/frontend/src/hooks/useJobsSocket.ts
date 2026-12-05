@@ -151,7 +151,7 @@ export function useJobsSocket(): UseJobsSocketResult {
         });
       };
       socket.onclose = () => {
-        if (disposed) setConnection("closed");
+        if (!disposed) setConnection("closed");
       };
       socket.onerror = () => {
         // onclose follows and handles the state transition

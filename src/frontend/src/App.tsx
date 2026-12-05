@@ -63,7 +63,9 @@ export default function App() {
         {backendDown ? (
           <div className="global-banner global-banner--error" role="alert">
             <span>
-              Cannot reach the API server ({health.error}). Data shown may be stale.
+              {health.error?.startsWith("Cannot reach the API server")
+                ? `${health.error} Data shown may be stale.`
+                : `Cannot reach the API server (${health.error}). Data shown may be stale.`}
             </span>
             <button type="button" className="btn btn--ghost btn--small" onClick={health.refresh}>
               Retry connection

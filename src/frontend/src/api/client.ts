@@ -29,15 +29,32 @@ import { consumeSSE } from "./sse";
 /* Environment                                                         */
 /* ------------------------------------------------------------------ */
 
-const DEFAULT_BASE_URL = "http://localhost:8000";
+const DEFAULT_LOCAL_BASE_URL = "http://localhost:8000";
 
-/** Base URL of the backend, without a trailing slash. */
-export const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL ?? DEFAULT_BASE_URL
-).replace(/\/+$/, "");
+function resolveApiBase(): string {
+  const configured = import.meta.env.VITE_API_BASE_URL;
+  if (configured !== undefined) {
+    return configured.trim().replace(/\/+$/, "");
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1" && host !== "[::1]") {
+      // Deployed origins without an explicit VITE_API_BASE_URL use same-origin `/api/*`.
+      return "";
+    }
+  }
+  return DEFAULT_LOCAL_BASE_URL;
+}
+
+/** Base URL of the backend, without a trailing slash (empty string = same origin). */
+export const API_BASE = resolveApiBase();
 
 /** WebSocket base URL derived from API_BASE (`http(s)://` -> `ws(s)://`). */
-export const WS_BASE = `${API_BASE.replace(/^http/, "ws")}/ws/jobs`;
+export const WS_BASE = API_BASE
+  ? `${API_BASE.replace(/^http/, "ws")}/ws/jobs`
+  : typeof window !== "undefined"
+    ? `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/jobs`
+    : "ws://localhost:8000/ws/jobs";
 
 const API_KEY = import.meta.env.VITE_API_KEY;
 const ADMIN_KEY = import.meta.env.VITE_ADMIN_KEY;
