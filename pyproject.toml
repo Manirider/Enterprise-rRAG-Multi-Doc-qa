@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "enterprise-rag-multi-doc-qa"
+version = "1.0.0"
+description = "Production-grade multi-document question answering RAG platform"
+requires-python = ">=3.12"
+readme = "README.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["api*", "core*", "services*", "repositories*", "database*", "domain*"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["src/tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers --import-mode=importlib"
+markers = [
+    "unit: fast, dependency-free logic tests",
+    "integration: tests that wire multiple layers together",
+    "e2e: full HTTP-level tests through the ASGI app",
+    "slow: tests that take more than ~1s",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:qdrant_client.*",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["api", "core", "services", "repositories", "database", "domain"]
+omit = ["*/tests/*", "*/frontend/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@abstractmethod",
+    "\\.\\.\\.",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "ASYNC", "SIM", "RUF"]
+ignore = ["B008"]  # FastAPI Depends() in defaults is idiomatic
+
+[tool.ruff.lint.isort]
+known-first-party = ["api", "core", "services", "repositories", "database", "domain"]
+
+[tool.ruff.lint.per-file-ignores]
+# The system prompt is a single logical string: reflowing it would change the
+# bytes sent to the model (and therefore the behaviour we test against).
+"src/services/llm/prompts.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"                 # makes `packages = [...]` resolvable from repo root
+packages = ["api", "core", "services", "repositories", "database", "domain"]
+warn_unused_ignores = true
+disallow_untyped_defs = false

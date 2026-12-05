@@ -1,0 +1,39 @@
+# Build context hygiene: everything here is excluded from `docker build`.
+# Keep the context small (faster builds) and never ship secrets/artifacts.
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+
+# Node
+src/frontend/node_modules/
+src/frontend/dist/
+src/frontend/*.tsbuildinfo
+
+# Secrets / local config - the compose file passes these via env interpolation.
+.env
+.env.*
+!.env.example
+
+# Docs and tests are not needed inside the runtime image (they run in CI).
+# NOTE: src/docker/ and src/scripts/ must stay *included* - the frontend image
+# copies nginx.conf, and the entrypoint runs scripts/migrate.py.
+src/tests/
+src/docs/
+docs/
+
+# Local data + editor files
+postgres_data/
+qdrant_storage/
+.git/
+.vscode/
+.idea/

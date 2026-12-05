@@ -1,0 +1,33 @@
+# ---------------------------------------------------------------------------
+# Enterprise RAG Multi-Document QA - Runtime dependencies (Python 3.12+)
+# Pinned with bounded ranges: reproducible enough for CI, flexible enough for
+# security patches. Lock exact versions per-environment with `pip freeze`.
+# ---------------------------------------------------------------------------
+
+# --- Web / API -------------------------------------------------------------
+fastapi>=0.115.0,<1.0            # async ASGI framework, OpenAPI, DI
+uvicorn[standard]>=0.32.0,<1.0   # ASGI server (httptools + uvloop where avail.)
+python-multipart>=0.0.12,<1.0    # multipart/form-data parsing for uploads
+
+# --- Configuration / validation -------------------------------------------
+pydantic>=2.9.0,<3.0             # runtime validation, DTOs
+pydantic-settings>=2.6.0,<3.0    # typed .env / environment configuration
+
+# --- Relational persistence ------------------------------------------------
+sqlalchemy[asyncio]>=2.0.36,<3.0 # async ORM (2.0 declarative style)
+asyncpg>=0.30.0,<1.0             # PostgreSQL async driver (production)
+aiosqlite>=0.20.0,<1.0           # SQLite async driver (local dev & tests)
+
+# --- Vector database -------------------------------------------------------
+qdrant-client>=1.12.0,<2.0       # Qdrant async client (HTTP/gRPC)
+
+# --- AI / LLM --------------------------------------------------------------
+openai>=1.55.0,<2.0              # official SDK (embeddings + chat completions)
+tiktoken>=0.8.0,<1.0             # accurate token accounting for cost control
+
+# --- Document parsing ------------------------------------------------------
+pypdf>=5.1.0,<6.0                # PDF text extraction with page boundaries
+python-docx>=1.1.2,<2.0          # DOCX (OOXML) extraction
+
+# --- HTTP client (health checks, retry plumbing) ---------------------------
+httpx>=0.27.0,<1.0
